@@ -11,7 +11,7 @@
     <!-- Biar tampilan pas di HP/tablet (responsif) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Judul halaman, kalau @yield kosong, default "Sistem Digital Signage" -->
+    <!-- Judul halaman, kalau  kosong, default "Sistem Digital Signage" -->
     <title>@yield('title', 'Sistem Digital Signage')</title>
 
     <!-- Panggil CSS buatan sendiri -->
@@ -81,30 +81,25 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // Ambil data cuaca
-        function fetchWeather() {
-            fetch("https://wttr.in/?format=%C+%t")
-                .then(r => r.text())
-                .then(text => {
-                    let condition = text.split(' ')[0]; // ambil kondisi cuaca
-                    let temp = text.split(' ')[1] || ''; // ambil suhu
+        fetch("https://wttr.in/?format=j1")
+    .then(res => res.json())
+    .then(data => {
+        const current = data.current_condition[0];
+        const temp = current.temp_C + "°C";
+        const condition = current.weatherDesc[0].value.toLowerCase();
 
-                    // Pilih ikon sesuai cuaca
-                    let icon = '⛅';
-                    if (condition.includes('rain') || condition.includes('hujan')) icon = '🌧️';
-                    else if (condition.includes('clear') || condition.includes('cerah')) icon = '☀️';
-                    else if (condition.includes('cloud')) icon = '☁️';
+        let icon = '⛅';
+        if (condition.includes('rain')) icon = '🌧️';
+        else if (condition.includes('clear')) icon = '☀️';
+        else if (condition.includes('cloud')) icon = '☁️';
 
-                    document.querySelector('.weather-icon').textContent = icon;
-                    document.querySelector('.weather-text').textContent = temp;
-                })
-                .catch(() => {
-                    // Kalau gagal ambil data cuaca
-                    document.querySelector('.weather-icon').textContent = '⚠️';
-                    document.querySelector('.weather-text').textContent = 'N/A';
-                });
-        }
-        fetchWeather();
+        document.querySelector('.weather-icon').textContent = icon;
+        document.querySelector('.weather-text').textContent = temp;
+    })
+    .catch(() => {
+        document.querySelector('.weather-icon').textContent = '⚠️';
+        document.querySelector('.weather-text').textContent = 'N/A';
+    });
 
         // Konfirmasi sebelum logout
         function confirmLogout() {
